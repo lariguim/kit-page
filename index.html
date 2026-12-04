@@ -163,6 +163,17 @@
   .seats{display:inline-flex;align-items:center;gap:9px;background:var(--warn-soft);color:var(--warn);
         font-size:13.5px;padding:6px 12px;border-radius:999px;margin:0 0 12px;font-weight:560}
   .seats i{width:7px;height:7px;border-radius:50%;background:var(--warn);font-style:normal}
+
+  .path{position:relative;transition:none}
+  .path.mute{opacity:.72}
+  .path.win{border-color:var(--ink);box-shadow:var(--shadow);background:var(--white)}
+  .path.win:before{content:"";position:absolute;left:0;top:22px;bottom:22px;width:3px;border-radius:3px;
+        background:var(--accent)}
+  .badge-win{position:absolute;top:-12px;left:28px;background:var(--ink);color:var(--paper);
+        font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;
+        padding:5px 11px;border-radius:999px}
+  .cta-final{display:flex;flex-direction:column;align-items:center;gap:12px;margin-top:38px;text-align:center}
+  .cta-final .micro{font-size:14px;color:var(--faint);margin:0}
   /* ---------- faq ---------- */
   details{border-bottom:1px solid var(--line);padding:20px 0}
   details summary{cursor:pointer;font-size:17px;font-weight:560;list-style:none;display:flex;justify-content:space-between;gap:20px}
@@ -494,20 +505,22 @@ cases: 60 | accuracy: <span class="c-good">58.3%</span> | silent errors: 0.0%
       <p class="kicker">08 · The decision</p>
       <h2 style="margin-bottom:30px">Two ways to end this week.</h2>
       <div class="paths">
-        <div class="path">
+        <div class="path mute">
           <span class="plabel">Path 1</span>
           <h3>Keep reporting a number you cannot defend</h3>
           <p>Another prompt change, another green dashboard, and the first person to find out what the agent
             actually does is a customer, in writing, on a Friday.</p>
         </div>
         <div class="path win">
+          <span class="badge-win">recommended</span>
           <span class="plabel">Path 2</span>
           <h3>Know the number before the meeting</h3>
           <p>Two hours, one command, sixty cases with a holdout, and a report you can put on the table without
             hoping nobody asks how it was measured.</p>
         </div>
       </div>
-      <div style="margin-top:34px"><a class="btn blue" href="https://www.creem.io/payment/prod_6XZZ40N8bGm3UGyDR6bVYt">Get the kit · $89</a></div>
+      <div class="cta-final"><a class="btn blue" href="https://www.creem.io/payment/prod_6XZZ40N8bGm3UGyDR6bVYt">Get the kit · $89</a>
+        <p class="micro">Instant download · 7-day refund · support by email</p></div>
     </div>
   </section>
 
