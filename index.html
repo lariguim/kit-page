@@ -1,0 +1,400 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Agent Eval Kit — measure the behavior, not the demo</title>
+<style>
+  :root{
+    --paper:#f4f2ee; --paper-2:#ebe8e2; --white:#ffffff; --soft:#f8f7f4;
+    --ink:#1b1a18; --ink-2:#31302e; --muted:#5f5b56; --faint:#6b6761; --ghost:#a39e98;
+    --line:rgba(27,26,24,.12); --line-2:rgba(27,26,24,.22);
+    --accent:#0075de; --accent-ink:#005bab; --accent-soft:#e8f2fc;
+    --ai-1:#6b3fa8; --ai-2:#3d5fd9; --ai-3:#0075de;
+    --ai-grad:linear-gradient(135deg,var(--ai-1) 0%,var(--ai-2) 55%,var(--ai-3) 100%);
+    --ok:#136c2a; --ok-soft:#e0f3e4; --warn:#a04300; --warn-soft:#fdecdc;
+    --dark:#131316; --dark-2:#1d1d22;
+    --mono:'SFMono-Regular',ui-monospace,Menlo,Consolas,'Liberation Mono',monospace;
+    --sans:-apple-system,BlinkMacSystemFont,'Segoe UI',Inter,Helvetica,Arial,sans-serif;
+    --shadow:0 1px 2px rgba(27,26,24,.04),0 12px 32px -12px rgba(27,26,24,.18);
+    --r:14px;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--sans);font-size:17px;line-height:1.62;
+       -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+  ::selection{background:var(--accent-soft)}
+  .wrap{max-width:1120px;margin:0 auto;padding:0 28px}
+  a{color:var(--accent);text-decoration:none}
+  a:hover{text-decoration:underline}
+  p{margin:0 0 18px}
+  h1,h2,h3{margin:0;letter-spacing:-.025em;line-height:1.12;font-weight:620}
+
+  /* ---------- bar ---------- */
+  .bar{position:sticky;top:0;z-index:30;background:rgba(244,242,238,.86);backdrop-filter:blur(12px);
+       border-bottom:1px solid var(--line)}
+  .bar .wrap{display:flex;align-items:center;justify-content:space-between;height:64px;gap:20px}
+  .logo{display:flex;align-items:center;gap:10px;font-family:var(--mono);font-size:14px;color:var(--ink);letter-spacing:-.01em}
+  .logo .mark{width:26px;height:26px;border-radius:8px;background:var(--ai-grad);display:grid;place-items:center;
+       color:#fff;font-size:12px;font-weight:700;font-family:var(--sans)}
+  .bar nav{display:flex;gap:26px;font-size:14.5px;color:var(--muted)}
+  .bar nav a{color:var(--muted)}
+  .bar nav a:hover{color:var(--ink);text-decoration:none}
+  @media(max-width:860px){.bar nav{display:none}}
+
+  .btn{display:inline-flex;align-items:center;gap:9px;background:var(--ink);color:var(--paper);
+       padding:14px 24px;border-radius:11px;font-size:15.5px;font-weight:560;letter-spacing:-.01em;
+       transition:transform .12s ease, box-shadow .18s ease}
+  .btn:hover{text-decoration:none;transform:translateY(-1px);box-shadow:0 10px 24px -10px rgba(27,26,24,.5)}
+  .btn.sm{padding:10px 18px;font-size:14.5px;border-radius:9px}
+  .btn.blue{background:var(--accent)}
+  .btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line-2)}
+  .btn.ghost:hover{background:var(--soft);box-shadow:none}
+
+  /* ---------- hero ---------- */
+  .hero{padding:76px 0 0}
+  .badge{display:inline-flex;align-items:center;gap:9px;padding:7px 13px 7px 9px;border-radius:999px;
+         background:var(--white);border:1px solid var(--line);font-size:13.5px;color:var(--muted);margin-bottom:26px}
+  .badge b{color:var(--ink);font-weight:600}
+  .dotlive{width:7px;height:7px;border-radius:50%;background:var(--ok);box-shadow:0 0 0 3px var(--ok-soft)}
+  h1{font-size:clamp(38px,5.6vw,68px);max-width:15ch}
+  h1 .hl{background:var(--ai-grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .hero .sub{font-size:clamp(17.5px,1.7vw,20.5px);color:var(--ink-2);max-width:56ch;margin:24px 0 30px}
+  .hero .row{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+  .micro{margin-top:16px;font-size:14.5px;color:var(--faint);display:flex;gap:16px;flex-wrap:wrap}
+  .micro span{display:inline-flex;align-items:center;gap:7px}
+  .tick{color:var(--ok);font-weight:700}
+
+  .split{display:grid;grid-template-columns:1.02fr .98fr;gap:56px;align-items:start;padding-bottom:64px}
+  @media(max-width:980px){.split{grid-template-columns:1fr;gap:36px;padding-bottom:40px}}
+
+  /* ---------- terminal card ---------- */
+  .term{background:var(--dark);border-radius:var(--r);overflow:hidden;box-shadow:var(--shadow);border:1px solid #26262d}
+  .term .top{display:flex;align-items:center;gap:7px;padding:11px 14px;background:var(--dark-2);border-bottom:1px solid #2a2a31}
+  .dot{width:10px;height:10px;border-radius:50%}
+  .term .tag{margin-left:auto;font-family:var(--mono);font-size:11px;letter-spacing:.06em;color:#8b877f;text-transform:uppercase}
+  .term pre{margin:0;padding:20px;font-family:var(--mono);font-size:12.9px;line-height:1.85;color:#e6e3dc;overflow-x:auto}
+  .c-cmd{color:#7fb4ff}.c-good{color:#7bdc94}.c-warn{color:#e8b464}.c-dim{color:#8b877f}
+  .term .foot{display:flex;justify-content:space-between;gap:12px;padding:11px 16px;border-top:1px solid #2a2a31;
+       background:#16161a;font-family:var(--mono);font-size:11.5px;color:#8b877f}
+
+  /* ---------- stat band ---------- */
+  .band{display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+  .band div{padding:30px 26px;border-right:1px solid var(--line)}
+  .band div:last-child{border-right:none}
+  .band .n{font-size:clamp(28px,3.4vw,40px);letter-spacing:-.03em;line-height:1;font-weight:620;display:block;margin-bottom:8px}
+  .band .t{font-size:14.5px;color:var(--muted);line-height:1.5}
+  @media(max-width:760px){.band{grid-template-columns:1fr}.band div{border-right:none;border-bottom:1px solid var(--line)}
+    .band div:last-child{border-bottom:none}}
+
+  /* ---------- sections ---------- */
+  section.block{padding:88px 0}
+  .kicker{font-family:var(--mono);font-size:12.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--ghost);margin-bottom:18px}
+  h2{font-size:clamp(28px,3.4vw,44px);max-width:22ch;margin-bottom:18px}
+  .lede{font-size:19px;color:var(--ink-2);max-width:64ch;margin-bottom:34px}
+  .cols2{display:grid;grid-template-columns:1fr 1fr;gap:42px}
+  .cols3{display:grid;grid-template-columns:repeat(3,1fr);gap:22px}
+  @media(max-width:900px){.cols2,.cols3{grid-template-columns:1fr;gap:26px}}
+
+  .panel{background:var(--white);border:1px solid var(--line);border-radius:var(--r);padding:26px}
+  .panel h3{font-size:17.5px;margin-bottom:14px}
+  ul.arrow{list-style:none;margin:0;padding:0}
+  ul.arrow li{position:relative;padding:8px 0 8px 24px;color:var(--ink-2);font-size:15.5px}
+  ul.arrow li:before{content:"→";position:absolute;left:0;color:var(--accent)}
+  ul.cross li:before{content:"×";color:#c4352b;font-weight:700}
+
+  .quote{border-left:3px solid var(--accent);padding:4px 0 4px 20px;margin:0 0 22px;font-size:18px;color:var(--ink-2)}
+  .quote span{display:block;font-size:14px;color:var(--faint);margin-top:8px;font-family:var(--mono)}
+
+  table{width:100%;border-collapse:collapse;font-size:15.5px;background:var(--white);
+        border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
+  th,td{text-align:left;padding:15px 18px;border-bottom:1px solid var(--line);vertical-align:top}
+  th{font-size:12.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--faint);background:var(--soft);font-weight:600}
+  tr:last-child td{border-bottom:none}
+  td code{font-family:var(--mono);font-size:13.5px;color:var(--accent-ink);background:var(--accent-soft);padding:2px 6px;border-radius:5px}
+
+  /* ---------- pricing ---------- */
+  .pricegrid{display:grid;grid-template-columns:1.05fr .95fr;gap:34px;align-items:start}
+  @media(max-width:900px){.pricegrid{grid-template-columns:1fr}}
+  .card-price{background:var(--white);border:1px solid var(--line-2);border-radius:18px;padding:32px;box-shadow:var(--shadow)}
+  .strike{color:var(--ghost);text-decoration:line-through;font-size:20px}
+  .now{font-size:56px;letter-spacing:-.04em;font-weight:660;line-height:1}
+  .per{font-size:14.5px;color:var(--faint);margin-top:8px}
+  .includes{margin:22px 0 0;border-top:1px solid var(--line);padding-top:18px}
+  .includes li{font-size:15px;padding:7px 0 7px 24px}
+  .urgency{display:inline-block;background:var(--warn-soft);color:var(--warn);font-size:13.5px;
+           padding:5px 11px;border-radius:999px;margin-bottom:14px;font-weight:560}
+
+  /* ---------- faq ---------- */
+  details{border-bottom:1px solid var(--line);padding:20px 0}
+  details summary{cursor:pointer;font-size:17px;font-weight:560;list-style:none;display:flex;justify-content:space-between;gap:20px}
+  details summary::-webkit-details-marker{display:none}
+  details summary:after{content:"+";color:var(--ghost);font-weight:400;font-size:20px;line-height:1}
+  details[open] summary:after{content:"–"}
+  details p{margin:14px 0 0;color:var(--ink-2);font-size:16px;max-width:72ch}
+
+  /* ---------- final ---------- */
+  .final{background:var(--dark);color:#f2f0eb;border-radius:22px;padding:64px 48px;margin:0 0 80px;text-align:center}
+  .final h2{color:#f2f0eb;margin:0 auto 18px;max-width:26ch}
+  .final p{color:#b9b5ad;max-width:56ch;margin:0 auto 30px}
+  .final .btn{background:#f2f0eb;color:#131316}
+  .final .btn.ghost{background:transparent;color:#f2f0eb;border-color:#3a3a42}
+  footer{border-top:1px solid var(--line);padding:30px 0;color:var(--faint);font-size:14px}
+  footer .wrap{display:flex;justify-content:space-between;gap:18px;flex-wrap:wrap}
+</style>
+</head>
+<body>
+
+<div class="bar">
+  <div class="wrap">
+    <span class="logo"><span class="mark">ae</span> agent-eval-kit</span>
+    <nav>
+      <a href="#problem">Problem</a>
+      <a href="#inside">What is inside</a>
+      <a href="#evidence">Evidence</a>
+      <a href="#pricing">Pricing</a>
+      <a href="#faq">FAQ</a>
+    </nav>
+    <a class="btn blue sm" href="#pricing">Get the kit · $89</a>
+  </div>
+</div>
+
+<main>
+
+  <section class="hero">
+    <div class="wrap split">
+      <div>
+        <span class="badge"><span class="dotlive"></span> v1 · <b>60 labeled cases</b> · holdout included</span>
+        <h1>Your agent passed the eval and still <span class="hl">failed the customer</span>.</h1>
+        <p class="sub">A kit that measures what your agent actually does: accuracy, silent errors and cost per
+          successful task, with a holdout you did not tune on. Two hours from clone to a one-page report.</p>
+        <div class="row">
+          <a class="btn" href="#pricing">Get the kit · $89</a>
+          <a class="btn ghost" href="#inside">See what is inside</a>
+        </div>
+        <p class="micro">
+          <span><span class="tick">✓</span> 7-day refund</span>
+          <span><span class="tick">✓</span> MIT-licensed code</span>
+          <span><span class="tick">✓</span> 12 months of updates</span>
+        </p>
+      </div>
+
+      <div class="term">
+        <div class="top">
+          <span class="dot" style="background:#ff5f56"></span>
+          <span class="dot" style="background:#ffbd2e"></span>
+          <span class="dot" style="background:#27c93f"></span>
+          <span class="tag">mock output · simulated agent</span>
+        </div>
+<pre><span class="c-cmd">$ python3 eval_harness.py --cases cases/cases-60.jsonl --mode mock</span>
+cases: 60 | accuracy: <span class="c-good">58.3%</span> | silent errors: 0.0%
+  tuning: 61.9% (42) | holdout: <span class="c-good">50.0%</span> (18)
+  <span class="c-dim">↑ the number that counts</span>
+  stability: varies <span class="c-warn">30.9 points</span> between runs
+  class billing    80.0%   logistics   40.0%
+  cost per success  US$ 0.0004</pre>
+        <div class="foot"><span>--mode http connects your agent</span><span>exit 1 below threshold</span></div>
+      </div>
+    </div>
+
+    <div class="wrap">
+      <div class="band">
+        <div><span class="n">50%</span><span class="t">of 157 companies shipped an agent that passed internal evals and failed with the customer</span></div>
+        <div><span class="n">37%</span><span class="t">evaluate real traffic. The rest grade their own homework</span></div>
+        <div><span class="n">89%</span><span class="t">have observability, which shows the agent is alive, not that it is right</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="block" id="problem">
+    <div class="wrap">
+      <p class="kicker">01 · The problem</p>
+      <h2>You tuned on the only cases you could see.</h2>
+      <p class="lede">Every prompt change was measured against the same set. The number went up. The agent did not
+        get better. I ran this on my own agent and caught myself doing it.</p>
+      <div class="cols2">
+        <div>
+          <div class="quote">23/30 to 29/30 on the tuning set. 12/15 on the holdout, exactly where it started.
+            <span>own run, November 2026</span></div>
+          <p>That is not a model failure. It is a measurement failure, and it is the default state of every team
+            shipping prompt changes without a fixed ruler.</p>
+        </div>
+        <div class="panel">
+          <h3>What an eval has to survive</h3>
+          <ul class="arrow">
+            <li>The cases you tuned on, and the cases you did not</li>
+            <li>The answer that looks right and is not</li>
+            <li>Cost per successful task, not per call</li>
+            <li>The same run twice, to see how much it moves</li>
+            <li>A build that fails when the number drops</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="block" id="inside" style="background:var(--paper-2);border-top:1px solid var(--line);border-bottom:1px solid var(--line)">
+    <div class="wrap">
+      <p class="kicker">02 · What is inside</p>
+      <h2>Twelve files. Two hours. One report.</h2>
+      <p class="lede">No platform to learn, no account to create, no dependency outside the Python standard library.</p>
+      <table>
+        <tr><th>File</th><th>What it does</th></tr>
+        <tr><td><code>eval_harness.py</code></td><td>Runs the cases, splits the holdout, measures accuracy, silent errors, cost per success and stability</td></tr>
+        <tr><td><code>cases/cases-60.jsonl</code></td><td>60 labeled cases in 6 classes: billing, cancellation, logistics, exchange, commercial, escalation</td></tr>
+        <tr><td><code>report.py</code></td><td>One-page report in markdown or HTML, with the failing cases and the reason for each</td></tr>
+        <tr><td><code>adapters/</code></td><td>Four ways in: OpenAI-compatible endpoint, Python function, LangGraph, CLI agent</td></tr>
+        <tr><td><code>eval.yml</code></td><td>GitHub Action that runs the eval on every pull request and fails below your threshold</td></tr>
+        <tr><td><code>RUNBOOK.md</code></td><td>Two hours, four steps, with time boxes and where people get stuck</td></tr>
+        <tr><td><code>CASE-STUDY.md</code></td><td>Two real runs with numbers, and the limits of the sample</td></tr>
+      </table>
+    </div>
+  </section>
+
+  <section class="block" id="evidence">
+    <div class="wrap">
+      <p class="kicker">03 · Evidence</p>
+      <h2>A real run, not a screenshot of a demo.</h2>
+      <p class="lede">Same model, two setups. Without a policy: 0% accuracy and 45% silent errors. With a written
+        policy: 20% accuracy, and the judge explained every failure in one line. Most failures were policy gaps,
+        not model errors.</p>
+      <div class="cols3">
+        <div class="panel"><span class="n" style="font-size:34px;display:block;margin-bottom:8px">20%</span>
+          <p style="margin:0;color:var(--muted);font-size:14.5px">accuracy on 20 cases, model with a written policy</p></div>
+        <div class="panel"><span class="n" style="font-size:34px;display:block;margin-bottom:8px">15%</span>
+          <p style="margin:0;color:var(--muted);font-size:14.5px">silent errors, the failures nobody reports</p></div>
+        <div class="panel"><span class="n" style="font-size:34px;display:block;margin-bottom:8px;color:var(--ok)">$0.00037</span>
+          <p style="margin:0;color:var(--muted);font-size:14.5px">cost per case, measured, not estimated</p></div>
+      </div>
+      <p style="margin-top:24px;font-size:14.5px;color:var(--faint)">20 cases, one model, one day. Small sample, and
+        stated as such: it demonstrates the method, it is not a benchmark.</p>
+    </div>
+  </section>
+
+  <section class="block" id="compare" style="background:var(--paper-2);border-top:1px solid var(--line);border-bottom:1px solid var(--line)">
+    <div class="wrap">
+      <p class="kicker">04 · How it fits</p>
+      <h2>This is not another tracing tool.</h2>
+      <div class="cols2">
+        <div class="panel">
+          <h3>Tracing platforms</h3>
+          <p style="margin:0;color:var(--ink-2);font-size:15.5px">Show what happened, step by step, in production.
+            Excellent at "the agent is alive, here is the path". They do not tell you how many of the last 100 tasks
+            were right.</p>
+        </div>
+        <div class="panel" style="border-color:var(--line-2)">
+          <h3>This kit</h3>
+          <p style="margin:0;color:var(--ink-2);font-size:15.5px">Answers one question with a number: how many tasks
+            the agent gets right, how many it gets wrong while looking right, and what each success costs. Runs in
+            CI, fails the build.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="block" id="fit">
+    <div class="wrap">
+      <p class="kicker">05 · Fit</p>
+      <h2>Who should buy, and who should not.</h2>
+      <div class="cols2">
+        <div class="panel">
+          <h3>Buy it if</h3>
+          <ul class="arrow">
+            <li>You have an agent in production, or a pilot with real traffic</li>
+            <li>You cannot answer "how many of the last 100 tasks did it get right?"</li>
+            <li>You ship prompt changes and nobody blocks the bad ones</li>
+            <li>You want the number before the meeting, not after the incident</li>
+          </ul>
+        </div>
+        <div class="panel">
+          <h3>Do not buy it if</h3>
+          <ul class="arrow cross">
+            <li>You want a course or a community</li>
+            <li>You have no logs and no labeled cases: fix that first</li>
+            <li>You want a hosted dashboard</li>
+            <li>You expect a model to fix your agent</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="block" id="pricing" style="background:var(--paper-2);border-top:1px solid var(--line);border-bottom:1px solid var(--line)">
+    <div class="wrap pricegrid">
+      <div>
+        <p class="kicker">06 · Pricing</p>
+        <h2>One price. No subscription.</h2>
+        <p class="lede" style="margin-bottom:18px">A day of engineering costs more than this kit. A single silent
+          failure costs more than a month of engineering.</p>
+        <span class="urgency">Launch price for the first 20 buyers</span>
+        <div style="display:flex;align-items:baseline;gap:14px">
+          <span class="now">$89</span><span class="strike">$129</span>
+        </div>
+        <p class="per">One person · unlimited projects · 12 months of updates</p>
+        <div style="margin-top:24px"><a class="btn blue" href="#">Get the kit · $89</a></div>
+        <p style="margin-top:14px;font-size:14px;color:var(--faint)">Instant download · license key · private repo for updates</p>
+        <p style="margin-top:12px;font-size:14px;color:var(--warn)">Checkout opens this week. The free repo is live now.</p>
+      </div>
+      <div class="card-price">
+        <h3 style="font-size:16px;text-transform:uppercase;letter-spacing:.08em;color:var(--faint);font-weight:600">What is included</h3>
+        <ul class="arrow includes">
+          <li>Harness with holdout, stability and cost per success</li>
+          <li>60 labeled cases in 6 error classes</li>
+          <li>Report generator, markdown and HTML</li>
+          <li>CI workflow that fails the build below your threshold</li>
+          <li>Four adapters: HTTP, Python, LangGraph, CLI</li>
+          <li>Two-hour runbook and a real case study</li>
+          <li>12 months of updates</li>
+          <li>Email support for install issues, 48-hour response</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="block" id="faq">
+    <div class="wrap">
+      <p class="kicker">07 · Questions</p>
+      <h2>What people ask before buying.</h2>
+      <details><summary>Does it work with any model or framework?</summary>
+        <p>It calls any HTTP endpoint that follows the OpenAI chat format, and there is an adapter to call your agent
+          as a Python function, a LangGraph graph or a CLI. If your agent answers to anything, the kit reaches it.</p></details>
+      <details><summary>My agent answers in free text. Will it be graded unfairly?</summary>
+        <p>That is what judge mode is for. The deterministic rule runs first; when it fails, a second model grades
+          against a written rubric and records the reason. Every case shows who graded it and why.</p></details>
+      <details><summary>Do I need labeled cases?</summary>
+        <p>Yes, and that is the work. The kit gives you 60 to start from and a runbook on writing your own. No label,
+          no measurement: anyone selling you accuracy without labels is selling you a feeling.</p></details>
+      <details><summary>How long does it take to set up?</summary>
+        <p>Two hours from clone to report, with the runbook. The first hour is your own cases, the second is running
+          and reading. If you already have a case file, it is 20 minutes.</p></details>
+      <details><summary>How is this different from LangSmith, Langfuse or Braintrust?</summary>
+        <p>Those are tracing and observability platforms: they show what happened. This measures whether it was right,
+          with a holdout, and it fails your CI when accuracy drops. Many teams use both.</p></details>
+      <details><summary>What if it does not work for me?</summary>
+        <p>Seven days, full refund, no questions asked. The license key is revoked and the repo access is removed
+          automatically. If the kit is wrong for your stack, I would rather refund than argue.</p></details>
+    </div>
+  </section>
+
+  <div class="wrap">
+    <div class="final">
+      <h2>If you cannot answer "how many of the last 100 tasks did my agent get right?", this is the cheapest way to find out.</h2>
+      <p>Two hours, one command, one number you can defend in a meeting.</p>
+      <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap">
+        <a class="btn" href="#">Get the kit · $89</a>
+        <a class="btn ghost" href="https://github.com/lariguim/agent-eval-kit">See the free repo first</a>
+      </div>
+    </div>
+  </div>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>agent-eval-kit · built by Larissa Teodoro · data and AI engineer</span>
+    <span>Measured, not guessed.</span>
+  </div>
+</footer>
+
+</body>
+</html>
