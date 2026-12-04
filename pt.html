@@ -137,6 +137,30 @@
   .urgency{display:inline-block;background:var(--warn-soft);color:var(--warn);font-size:13.5px;
            padding:5px 11px;border-radius:999px;margin-bottom:14px;font-weight:560}
 
+
+  /* quem ensina */
+  .author{display:grid;grid-template-columns:190px 1fr;gap:44px;align-items:start}
+  .author .face{width:190px;height:190px;border-radius:50%;object-fit:cover;
+        box-shadow:0 0 0 3px rgba(27,26,24,.08),0 18px 40px -18px rgba(27,26,24,.5)}
+  .facts{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;margin:0 0 22px;border-top:1px solid var(--line);
+        border-bottom:1px solid var(--line);padding:20px 0}
+  .facts div b{display:block;font-size:26px;letter-spacing:-.02em;margin-bottom:6px;font-variant-numeric:tabular-nums}
+  .facts div span{font-size:13.5px;color:var(--muted);line-height:1.45;display:block;min-height:58px}
+  .sign{font-size:14px;color:var(--faint);margin:0;font-family:var(--mono)}
+  @media(max-width:820px){.author{grid-template-columns:1fr;gap:26px}.author .face{width:150px;height:150px}
+    .facts{grid-template-columns:1fr 1fr}}
+  /* dois caminhos */
+  .paths{display:grid;grid-template-columns:1fr 1fr;gap:24px}
+  .path{background:var(--white);border:1px solid var(--line);border-radius:var(--r);padding:28px}
+  .path.win{border-color:var(--ink);box-shadow:var(--shadow)}
+  .plabel{font-family:var(--mono);font-size:11.5px;letter-spacing:.15em;text-transform:uppercase;color:var(--ghost)}
+  .path h3{font-size:20px;margin:12px 0 12px;line-height:1.25}
+  .path p{margin:0;font-size:15.5px;color:var(--muted);line-height:1.6}
+  @media(max-width:820px){.paths{grid-template-columns:1fr}}
+  /* contador de vagas */
+  .seats{display:inline-flex;align-items:center;gap:9px;background:var(--warn-soft);color:var(--warn);
+        font-size:13.5px;padding:6px 12px;border-radius:999px;margin:0 0 12px;font-weight:560}
+  .seats i{width:7px;height:7px;border-radius:50%;background:var(--warn);font-style:normal}
   /* ---------- faq ---------- */
   details{border-bottom:1px solid var(--line);padding:20px 0}
   details summary{cursor:pointer;font-size:17px;font-weight:560;list-style:none;display:flex;justify-content:space-between;gap:20px}
@@ -385,6 +409,27 @@ casos: 60 | acerto: <span class="c-good">58,3%</span> | erro silencioso: 0,0%
     </div>
   </section>
 
+  <section class="block" id="author">
+    <div class="wrap">
+      <p class="kicker">05 · Quem constrói</p>
+      <div class="author">
+        <img src="/assets/larissa.png" alt="Larissa Teodoro" class="face">
+        <div>
+          <h2 style="margin-bottom:14px">Eu rodo o mesmo harness na minha própria operação.</h2>
+          <p class="lede" style="margin-bottom:22px">Onze agentes cuidam de pesquisa, escrita, dados e entrega todos os dias. O kit é o mesmo
+            harness que os mantém honestos, e os números abaixo vêm de execuções que eu rodei, com a amostra declarada.</p>
+          <div class="facts">
+            <div><b>11</b><span>agentes de IA em operação diária</span></div>
+            <div><b>124</b><span>testes automatizados no repositório</span></div>
+            <div><b>60</b><span>casos rotulados em 6 classes de erro</span></div>
+            <div><b>US$0,05</b><span>custo medido por entrega</span></div>
+          </div>
+          <p class="sign">Larissa Teodoro · engenheira de dados e IA · Campinas, Brasil</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
   <section class="block" id="pricing" style="background:var(--paper-2);border-top:1px solid var(--line);border-bottom:1px solid var(--line)">
     <div class="wrap pricegrid">
       <div>
@@ -393,6 +438,7 @@ casos: 60 | acerto: <span class="c-good">58,3%</span> | erro silencioso: 0,0%
         <p class="lede" style="margin-bottom:18px">Um dia de engenharia custa mais que este kit. Uma falha silenciosa
           custa mais que um mês de engenharia.</p>
         <span class="urgency">Preço de lançamento para os 20 primeiros</span>
+        <span class="seats"><i></i>20 de 20 vagas restantes</span>
         <div style="display:flex;align-items:baseline;gap:14px">
           <span class="now">US$ 89</span><span class="strike">US$ 129</span>
         </div>
@@ -440,6 +486,28 @@ casos: 60 | acerto: <span class="c-good">58,3%</span> | erro silencioso: 0,0%
       <details><summary>E se não funcionar para mim?</summary>
         <p>Sete dias para reembolso integral, sem justificativa. A chave é revogada e o acesso ao repositório é
           removido automaticamente. Se o kit não serve para a sua stack, prefiro devolver a discutir.</p></details>
+    </div>
+  </section>
+
+  <section class="block" id="decision" style="background:var(--paper-2);border-top:1px solid var(--line);border-bottom:1px solid var(--line)">
+    <div class="wrap">
+      <p class="kicker">08 · A decisão</p>
+      <h2 style="margin-bottom:30px">Dois jeitos de terminar esta semana.</h2>
+      <div class="paths">
+        <div class="path">
+          <span class="plabel">Caminho 1</span>
+          <h3>Continuar reportando um número que você não defende</h3>
+          <p>Mais uma mudança de prompt, mais um painel verde, e a primeira pessoa a descobrir o que o agente
+            faz de verdade é um cliente, por escrito, numa sexta-feira.</p>
+        </div>
+        <div class="path win">
+          <span class="plabel">Caminho 2</span>
+          <h3>Saber o número antes da reunião</h3>
+          <p>Duas horas, um comando, sessenta casos com holdout, e um relatório que você põe na mesa sem torcer
+            para ninguém perguntar como foi medido.</p>
+        </div>
+      </div>
+      <div style="margin-top:34px"><a class="btn blue" href="https://www.creem.io/payment/prod_6XZZ40N8bGm3UGyDR6bVYt">Quero o kit · US$ 89</a></div>
     </div>
   </section>
 
